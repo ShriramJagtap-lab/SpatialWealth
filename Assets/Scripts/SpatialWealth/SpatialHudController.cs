@@ -18,6 +18,8 @@ namespace SpatialWealth
     {
         private TextMeshProUGUI _bannerNetWorth;
         private TextMeshProUGUI _bannerMeta;
+        private TextMeshProUGUI _voiceCaption;
+        private Image _voiceBadgeBg;
 
         private Canvas _detailCanvas;
         private TextMeshProUGUI _detailTitle;
@@ -39,6 +41,7 @@ namespace SpatialWealth
         private TextMeshProUGUI _orbitBtnLabel;
         private TextMeshProUGUI _budgetBtnLabel;
         private TextMeshProUGUI _muteBtnLabel;
+        private TextMeshProUGUI _voiceBtnLabel;
 
         private Sprite _whiteSprite;
 
@@ -49,6 +52,8 @@ namespace SpatialWealth
         public event Action BudgetModeClicked;
         public event Action MuteClicked;
         public event Action ResetViewClicked;
+        public event Action AiGuideClicked;
+        public event Action VoiceToggleClicked;
 
         public void Initialize(PortfolioSnapshot snapshot)
         {
@@ -119,11 +124,22 @@ namespace SpatialWealth
             _detailPopRoutine = StartCoroutine(AnimateDetailCard(asset.volatilityIndex, targetBudgetRatio));
         }
 
-        public void UpdateToggleLabels(bool orbitPaused, bool budgetMode, bool isMuted)
+        public void UpdateToggleLabels(bool orbitPaused, bool budgetMode, bool isMuted, bool voiceEnabled = true)
         {
-            if (_orbitBtnLabel != null) _orbitBtnLabel.text = orbitPaused ? "RESUME ORBITS" : "PAUSE ORBITS";
-            if (_budgetBtnLabel != null) _budgetBtnLabel.text = budgetMode ? "PORTFOLIO VIEW" : "BUDGET VIEW";
-            if (_muteBtnLabel != null) _muteBtnLabel.text = isMuted ? "UNMUTE AUDIO" : "MUTE AUDIO";
+            if (_orbitBtnLabel != null) _orbitBtnLabel.text = orbitPaused ? "RESUME ORBIT" : "PAUSE ORBIT";
+            if (_budgetBtnLabel != null) _budgetBtnLabel.text = budgetMode ? "PORTFOLIO" : "BUDGET VIEW";
+            if (_muteBtnLabel != null) _muteBtnLabel.text = isMuted ? "UNMUTE SFX" : "MUTE SFX";
+            if (_voiceBtnLabel != null) _voiceBtnLabel.text = voiceEnabled ? "VOICE: ON" : "VOICE: OFF";
+        }
+
+        public void SetVoiceCaption(string caption, bool isSpeaking)
+        {
+            if (_voiceCaption == null || _voiceBadgeBg == null) return;
+            _voiceCaption.text = caption;
+            _voiceBadgeBg.color = isSpeaking
+                ? new Color(Palette.PrimaryCyan.r * 0.25f, Palette.PrimaryCyan.g * 0.28f, Palette.PrimaryCyan.b * 0.35f, 0.92f)
+                : new Color(Palette.HoloGlass.r, Palette.HoloGlass.g, Palette.HoloGlass.b, 0.85f);
+            _voiceCaption.color = isSpeaking ? Palette.PrimaryCyan : Palette.TextMuted;
         }
 
         private IEnumerator AnimateDetailCard(float targetVol, float targetBudget)
@@ -164,12 +180,26 @@ namespace SpatialWealth
 
         private void BuildTopBanner()
         {
-            var canvas = CreateWorldCanvas("TopSummaryBanner", new Vector3(0f, 2.38f, 0f), Quaternion.identity, new Vector2(1050f, 190f), 0.0011f);
+            var canvas = CreateWorldCanvas("TopSummaryBanner", new Vector3(0f, 2.38f, 0f), Quaternion.identity, new Vector2(1080f, 245f), 0.0011f);
             var bg = AddPanel(canvas.transform, Palette.HoloGlass, 0.88f);
             AddBorderBar(bg.transform, Palette.PrimaryCyan, top: true);
 
-            _bannerNetWorth = CreateTmp(bg.transform, "NetWorth", new Vector2(0f, 26f), new Vector2(980f, 82f), 62f, FontStyles.Bold, TextAlignmentOptions.Center, Palette.TextPrimary);
-            _bannerMeta = CreateTmp(bg.transform, "Meta", new Vector2(0f, -46f), new Vector2(980f, 44f), 24f, FontStyles.Bold, TextAlignmentOptions.Center, Palette.GainEmerald);
+            _bannerNetWorth = CreateTmp(bg.transform, "NetWorth", new Vector2(0f, 52f), new Vector2(1000f, 82f), 62f, FontStyles.Bold, TextAlignmentOptions.Center, Palette.TextPrimary);
+            _bannerMeta = CreateTmp(bg.transform, "Meta", new Vector2(0f, -18f), new Vector2(1000f, 42f), 24f, FontStyles.Bold, TextAlignmentOptions.Center, Palette.GainEmerald);
+
+            // Live AI Voice subtitle strip
+            var voiceBarGo = new GameObject("VoiceCaptionBar");
+            voiceBarGo.transform.SetParent(bg.transform, false);
+            var vrt = voiceBarGo.AddComponent<RectTransform>();
+            vrt.anchoredPosition = new Vector2(0f, -84f);
+            vrt.sizeDelta = new Vector2(1030f, 48f);
+            _voiceBadgeBg = voiceBarGo.AddComponent<Image>();
+            _voiceBadgeBg.sprite = _whiteSprite;
+            _voiceBadgeBg.color = new Color(Palette.HoloGlass.r, Palette.HoloGlass.g, Palette.HoloGlass.b, 0.85f);
+            _voiceBadgeBg.raycastTarget = false;
+
+            _voiceCaption = CreateTmp(voiceBarGo.transform, "VoiceCaption", Vector2.zero, new Vector2(1000f, 42f), 19f, FontStyles.Bold, TextAlignmentOptions.Center, Palette.TextMuted);
+            _voiceCaption.text = "CLICK ANY PLANET OR THE CENTER CORE FOR AI VOICE INFO";
         }
 
         private void BuildDetailCard()
@@ -248,11 +278,14 @@ namespace SpatialWealth
                 _scenarioButtons.Add((b.btn, b.bg, sc));
             }
 
-            // Row 3: Utility toggles
-            _orbitBtnLabel = CreateButton(bg.transform, "PAUSE ORBITS", new Vector2(-370f, -86f), new Vector2(230f, 54f), 19f, () => OrbitToggleClicked?.Invoke()).label;
-            _budgetBtnLabel = CreateButton(bg.transform, "BUDGET VIEW", new Vector2(-120f, -86f), new Vector2(230f, 54f), 19f, () => BudgetModeClicked?.Invoke()).label;
-            _muteBtnLabel = CreateButton(bg.transform, "MUTE AUDIO", new Vector2(130f, -86f), new Vector2(230f, 54f), 19f, () => MuteClicked?.Invoke()).label;
-            CreateButton(bg.transform, "RESET VIEW", new Vector2(380f, -86f), new Vector2(230f, 54f), 19f, () => ResetViewClicked?.Invoke());
+            // Row 3: Utility + AI Voice toggles
+            var guideBtn = CreateButton(bg.transform, "AI GUIDE", new Vector2(-455f, -86f), new Vector2(168f, 54f), 18f, () => AiGuideClicked?.Invoke());
+            guideBtn.bg.color = Palette.DebtViolet;
+            _voiceBtnLabel = CreateButton(bg.transform, "VOICE: ON", new Vector2(-273f, -86f), new Vector2(168f, 54f), 18f, () => VoiceToggleClicked?.Invoke()).label;
+            _orbitBtnLabel = CreateButton(bg.transform, "PAUSE ORBIT", new Vector2(-91f, -86f), new Vector2(168f, 54f), 18f, () => OrbitToggleClicked?.Invoke()).label;
+            _budgetBtnLabel = CreateButton(bg.transform, "BUDGET VIEW", new Vector2(91f, -86f), new Vector2(168f, 54f), 18f, () => BudgetModeClicked?.Invoke()).label;
+            _muteBtnLabel = CreateButton(bg.transform, "MUTE SFX", new Vector2(273f, -86f), new Vector2(168f, 54f), 18f, () => MuteClicked?.Invoke()).label;
+            CreateButton(bg.transform, "RESET VIEW", new Vector2(455f, -86f), new Vector2(168f, 54f), 18f, () => ResetViewClicked?.Invoke());
         }
 
         private Canvas CreateWorldCanvas(string name, Vector3 pos, Quaternion rot, Vector2 size, float scale)

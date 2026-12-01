@@ -14,16 +14,18 @@ namespace SpatialWealth
         private Transform _rigRoot;
         private Camera _cam;
         private AssetNodeController _hoveredNode;
+        private System.Action _onGuideHotkey;
 
         private float _yaw = 0f;
         private float _pitch = 10f;
         private float _distance = 3.15f;
         private bool _desktopActive;
 
-        public void Initialize(Transform rigRoot, Transform orbitTarget)
+        public void Initialize(Transform rigRoot, Transform orbitTarget, System.Action onGuideHotkey = null)
         {
             _rigRoot = rigRoot;
             _orbitTarget = orbitTarget;
+            _onGuideHotkey = onGuideHotkey;
             _cam = rigRoot != null ? rigRoot.GetComponentInChildren<Camera>(true) : Camera.main;
             EvaluateMode();
         }
@@ -97,6 +99,7 @@ namespace SpatialWealth
                 float v = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
                 _yaw += h * 50f * Time.deltaTime;
                 _distance = Mathf.Clamp(_distance - v * 1.8f * Time.deltaTime, 1.6f, 6.0f);
+                if (kb.gKey.wasPressedThisFrame) _onGuideHotkey?.Invoke();
             }
 
             ApplyOrbitTransform();
@@ -119,6 +122,11 @@ namespace SpatialWealth
                 if (_hoveredNode != null && mouse.leftButton.wasPressedThisFrame)
                 {
                     _hoveredNode.TriggerSelect();
+                }
+                else if (_hoveredNode == null && mouse.leftButton.wasPressedThisFrame)
+                {
+                    var core = hit.collider.GetComponentInParent<NetWorthCoreTrigger>();
+                    if (core != null) core.TriggerTour();
                 }
             }
             else if (_hoveredNode != null)

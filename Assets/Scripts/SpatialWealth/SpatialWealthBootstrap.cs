@@ -23,6 +23,7 @@ namespace SpatialWealth
         private SplineChart3D _splineChart;
         private SpatialHudController _hud;
         private SpatialAudioSynth _audio;
+        private AiVoiceNarrator _narrator;
         private DesktopOrbitFallback _desktopFallback;
 
         private int _selectedIndex;
@@ -40,8 +41,10 @@ namespace SpatialWealth
             BuildNetWorthCore();
 
             _audio = gameObject.AddComponent<SpatialAudioSynth>();
+            _narrator = gameObject.AddComponent<AiVoiceNarrator>();
             _splineChart = CreateSplineChart();
             _hud = CreateHudController();
+            _narrator.CaptionUpdated += _hud.SetVoiceCaption;
 
             SpawnOrbitalNodes();
 
@@ -49,13 +52,20 @@ namespace SpatialWealth
             _desktopFallback = gameObject.AddComponent<DesktopOrbitFallback>();
             if (rig != null)
             {
-                _desktopFallback.Initialize(rig.transform, _coreCenter);
+                _desktopFallback.Initialize(rig.transform, _coreCenter, () => _narrator?.PlayWelcomeTour());
             }
 
             if (_nodes.Count > 0)
             {
-                SelectNode(_nodes[0], playAudio: false);
+                SelectNode(_nodes[0], playAudio: false, speakVoice: false);
             }
+
+            Invoke(nameof(StartWelcomeTour), 0.8f);
+        }
+
+        private void StartWelcomeTour()
+        {
+            _narrator?.PlayWelcomeTour();
         }
 
         private void Update()
@@ -173,6 +183,17 @@ namespace SpatialWealth
             coreRoot.transform.position = new Vector3(0f, 1.38f, 0f);
             _coreCenter = coreRoot.transform;
 
+            var coreCol = coreRoot.AddComponent<SphereCollider>();
+            coreCol.radius = 0.28f;
+            var coreInteractable = coreRoot.AddComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable>();
+            var coreTrigger = coreRoot.AddComponent<NetWorthCoreTrigger>();
+            coreTrigger.Initialize(() =>
+            {
+                _audio?.PlaySelect();
+                _narrator?.PlayWelcomeTour();
+            });
+            coreInteractable.selectEntered.AddListener(_ => coreTrigger.TriggerTour());
+
             var crystal = GameObject.CreatePrimitive(PrimitiveType.Cube);
             crystal.name = "CoreCrystal";
             crystal.transform.SetParent(_coreCenter, false);
@@ -267,12 +288,13 @@ namespace SpatialWealth
             hud.Initialize(_snapshot);
             hud.AssetQuickSelected += idx =>
             {
-                if (idx >= 0 && idx < _nodes.Count) SelectNode(_nodes[idx], playAudio: true);
+                if (idx >= 0 && idx < _nodes.Count) SelectNode(_nodes[idx], playAudio: true, speakVoice: true);
             };
             hud.TimeframeChanged += tf =>
             {
                 _timeframe = tf;
                 _audio?.PlayClick();
+                _narrator?.SpeakTimeframe(tf);
                 if (_selectedIndex >= 0 && _selectedIndex < _nodes.Count)
                 {
                     var node = _nodes[_selectedIndex];
@@ -287,6 +309,7 @@ namespace SpatialWealth
                 PortfolioRepository.ApplyScenario(_snapshot, _scenario);
                 foreach (var n in _nodes) n.RefreshFromData();
                 _hud.RefreshBanner(_snapshot, _scenario);
+                _narrator?.SpeakScenario(_scenario, _snapshot.TotalNetWorth);
                 if (_selectedIndex >= 0 && _selectedIndex < _nodes.Count)
                 {
                     var node = _nodes[_selectedIndex];
@@ -298,20 +321,33 @@ namespace SpatialWealth
             {
                 _orbitPaused = !_orbitPaused;
                 _audio?.PlayClick();
+                _narrator?.SpeakOrbitToggle(_orbitPaused);
                 foreach (var n in _nodes) n.SetOrbitPaused(_orbitPaused);
-                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted);
+                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted, _narrator != null && _narrator.VoiceEnabled);
             };
             hud.BudgetModeClicked += () =>
             {
                 _budgetMode = !_budgetMode;
                 _audio?.PlayClick();
+                _narrator?.SpeakBudgetToggle(_budgetMode);
                 foreach (var n in _nodes) n.SetBudgetMode(_budgetMode);
-                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted);
+                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted, _narrator != null && _narrator.VoiceEnabled);
             };
             hud.MuteClicked += () =>
             {
                 _audio?.ToggleMute();
-                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted);
+                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted, _narrator != null && _narrator.VoiceEnabled);
+            };
+            hud.AiGuideClicked += () =>
+            {
+                _audio?.PlaySelect();
+                _narrator?.PlayWelcomeTour();
+            };
+            hud.VoiceToggleClicked += () =>
+            {
+                _audio?.PlayClick();
+                _narrator?.ToggleVoice();
+                _hud.UpdateToggleLabels(_orbitPaused, _budgetMode, _audio != null && _audio.IsMuted, _narrator != null && _narrator.VoiceEnabled);
             };
             hud.ResetViewClicked += () =>
             {
@@ -321,7 +357,7 @@ namespace SpatialWealth
             return hud;
         }
 
-        private void SelectNode(AssetNodeController selected, bool playAudio)
+        private void SelectNode(AssetNodeController selected, bool playAudio, bool speakVoice = true)
         {
             if (selected == null) return;
             _selectedIndex = _nodes.IndexOf(selected);
@@ -331,6 +367,7 @@ namespace SpatialWealth
             }
 
             if (playAudio) _audio?.PlaySelect();
+            if (speakVoice) _narrator?.SpeakAsset(selected.Data, _scenario, _budgetMode);
             _hud.ShowAssetDetail(selected.Data, _selectedIndex, _timeframe, _scenario);
             _splineChart.ShowAssetHistory(selected.Data, _snapshot.months, _timeframe);
         }
@@ -343,6 +380,24 @@ namespace SpatialWealth
                 float a = (i / (float)segs) * Mathf.PI * 2f;
                 lr.SetPosition(i, new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f));
             }
+        }
+    }
+
+    /// <summary>
+    /// Allows clicking the central Net Worth Core in VR or Desktop to replay the AI Voice Guide.
+    /// </summary>
+    public class NetWorthCoreTrigger : MonoBehaviour
+    {
+        private System.Action _onTourRequested;
+
+        public void Initialize(System.Action onTourRequested)
+        {
+            _onTourRequested = onTourRequested;
+        }
+
+        public void TriggerTour()
+        {
+            _onTourRequested?.Invoke();
         }
     }
 }
