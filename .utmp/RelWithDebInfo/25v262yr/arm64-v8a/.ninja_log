@@ -1,0 +1,10 @@
+# ninja log v5
+1	859	1796145747815994106	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	bc31c523dfecb17a
+1	868	1796145747824235267	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	c06b8c65facaf3ad
+2	883	1796145747839772053	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	4e7d8e5170cd32e5
+1	907	1796145747864010831	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	c4f78857c3aa21de
+1	985	1796145747940842851	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	e6fe528116526324
+2	1015	1796145747971750757	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	e58ee983bc7352fc
+1	1097	1796145748054756033	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	d6617282dcd817ad
+0	1184	1796145748142230533	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7253e3a932ff2178
+1184	1256	1796145748212901672	/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/25v262yr/obj/arm64-v8a/libgame.so	8051518b5b470fa8

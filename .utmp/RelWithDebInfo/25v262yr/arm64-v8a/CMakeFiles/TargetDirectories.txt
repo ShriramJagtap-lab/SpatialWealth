@@ -1,0 +1,5 @@
+/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/.utmp/RelWithDebInfo/25v262yr/arm64-v8a/CMakeFiles/edit_cache.dir
+/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/.utmp/RelWithDebInfo/25v262yr/arm64-v8a/CMakeFiles/rebuild_cache.dir
+/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/.utmp/RelWithDebInfo/25v262yr/arm64-v8a/GameActivity/CMakeFiles/game.dir
+/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/.utmp/RelWithDebInfo/25v262yr/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+/Users/shriram/.gemini/antigravity/scratch/SpatialWealth/.utmp/RelWithDebInfo/25v262yr/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir

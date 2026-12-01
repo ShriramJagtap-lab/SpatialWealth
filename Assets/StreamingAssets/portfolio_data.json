@@ -1,0 +1,116 @@
+{
+  "accountHolder": "Alex Mercer",
+  "currencySymbol": "$",
+  "monthlyBudgetTotal": 8500,
+  "monthlySpendTotal": 6420,
+  "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "assets": [
+    {
+      "id": "equities",
+      "name": "Equities",
+      "subtitle": "Global Tech & Index ETFs",
+      "currentValue": 148500,
+      "costBasis": 124000,
+      "gainLossPercent": 19.76,
+      "volatilityIndex": 0.72,
+      "monthlyBudgetTarget": 2600,
+      "monthlyActual": 2450,
+      "orbitRadius": 1.35,
+      "orbitSpeed": 0.22,
+      "orbitInclinationDeg": 8.0,
+      "initialAngleDeg": 15.0,
+      "accentHex": "#22D3EE",
+      "history": [118200, 121500, 119800, 125400, 129100, 127600, 134200, 138900, 136400, 141800, 145100, 148500],
+      "subHoldings": [
+        { "ticker": "VTI", "label": "Total US Market ETF", "value": 74200, "changePct": 18.4 },
+        { "ticker": "QQQ", "label": "Nasdaq-100 Growth", "value": 48800, "changePct": 24.9 },
+        { "ticker": "VXUS", "label": "Intl Developed & EM", "value": 25500, "changePct": 11.2 }
+      ]
+    },
+    {
+      "id": "debt",
+      "name": "Debt & Bonds",
+      "subtitle": "Treasuries & Corp Yield",
+      "currentValue": 78400,
+      "costBasis": 75000,
+      "gainLossPercent": 4.53,
+      "volatilityIndex": 0.22,
+      "monthlyBudgetTarget": 1400,
+      "monthlyActual": 1400,
+      "orbitRadius": 1.85,
+      "orbitSpeed": -0.15,
+      "orbitInclinationDeg": -6.0,
+      "initialAngleDeg": 105.0,
+      "accentHex": "#8B5CF6",
+      "history": [74800, 75100, 75400, 75650, 76000, 76350, 76700, 77100, 77450, 77800, 78100, 78400],
+      "subHoldings": [
+        { "ticker": "SGOV", "label": "0-3 Month US Treasury", "value": 42000, "changePct": 5.1 },
+        { "ticker": "BND", "label": "Total Bond Market", "value": 24400, "changePct": 3.8 },
+        { "ticker": "LQD", "label": "Inv-Grade Corporate", "value": 12000, "changePct": 4.2 }
+      ]
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "subtitle": "Bullion & Inflation Hedge",
+      "currentValue": 46200,
+      "costBasis": 39800,
+      "gainLossPercent": 16.08,
+      "volatilityIndex": 0.41,
+      "monthlyBudgetTarget": 700,
+      "monthlyActual": 550,
+      "orbitRadius": 2.30,
+      "orbitSpeed": 0.12,
+      "orbitInclinationDeg": 11.0,
+      "initialAngleDeg": 200.0,
+      "accentHex": "#F59E0B",
+      "history": [39900, 40400, 41200, 40900, 41800, 42600, 43100, 43900, 44400, 45100, 45600, 46200],
+      "subHoldings": [
+        { "ticker": "GLD", "label": "Physical Gold Trust", "value": 29200, "changePct": 17.2 },
+        { "ticker": "VAULT", "label": "Allocated Bullion Bar", "value": 17000, "changePct": 14.1 }
+      ]
+    },
+    {
+      "id": "cash",
+      "name": "Liquid Cash",
+      "subtitle": "High-Yield & Checking",
+      "currentValue": 52800,
+      "costBasis": 52800,
+      "gainLossPercent": 4.75,
+      "volatilityIndex": 0.06,
+      "monthlyBudgetTarget": 2800,
+      "monthlyActual": 1320,
+      "orbitRadius": 0.98,
+      "orbitSpeed": 0.30,
+      "orbitInclinationDeg": -4.0,
+      "initialAngleDeg": 290.0,
+      "accentHex": "#10B981",
+      "history": [48200, 48900, 49400, 49800, 50100, 50600, 51000, 51300, 51700, 52100, 52450, 52800],
+      "subHoldings": [
+        { "ticker": "HYSA", "label": "Reserve Savings 4.75%", "value": 41500, "changePct": 4.8 },
+        { "ticker": "CHK", "label": "Operating Checking", "value": 11300, "changePct": 0.1 }
+      ]
+    },
+    {
+      "id": "alts",
+      "name": "Digital & Alts",
+      "subtitle": "REITs & Digital Assets",
+      "currentValue": 29100,
+      "costBasis": 31400,
+      "gainLossPercent": -7.32,
+      "volatilityIndex": 0.91,
+      "monthlyBudgetTarget": 1000,
+      "monthlyActual": 700,
+      "orbitRadius": 2.68,
+      "orbitSpeed": -0.09,
+      "orbitInclinationDeg": 14.0,
+      "initialAngleDeg": 55.0,
+      "accentHex": "#F43F5E",
+      "history": [32400, 33800, 31900, 30200, 31500, 29800, 28100, 27400, 28900, 29700, 28600, 29100],
+      "subHoldings": [
+        { "ticker": "VNQ", "label": "Commercial REIT Index", "value": 16800, "changePct": 3.4 },
+        { "ticker": "IBIT", "label": "Spot Bitcoin Trust", "value": 12300, "changePct": -18.5 }
+      ]
+    }
+  ]
+}
