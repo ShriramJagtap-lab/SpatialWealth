@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial Wealth — 3D Financial Portfolio &amp; Budget Visualizer</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #121a2b;
+      --border: #2b3f66;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --coral: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 80% 10%, #132242 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--cyan);
+      border-radius: 999px;
+      background: rgba(22, 33, 56, 0.85);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 42px;
+    }
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1.08;
+      margin: 14px 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--cyan);
+      margin: 0 0 14px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 15.5px;
+      margin: 0 0 24px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: var(--cyan); color: #070b14; }
+    .btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border-color: var(--amber); }
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--cyan);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-card img {
+      width: 100%;
+      border-radius: 9px;
+      display: block;
+    }
+    .viewer-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 42px;
+    }
+    .viewer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .viewer-bar strong { color: var(--text); }
+    .viewer-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      display: block;
+      background: #050811;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card.emerald { border-top-color: var(--emerald); }
+    .card.amber { border-top-color: var(--amber); }
+    .card.coral { border-top-color: var(--coral); }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    code {
+      background: #0b1120;
+      color: var(--cyan);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="pill">Unity 6 VR &middot; Meta Quest &amp; WebGL</span>
+        <h1>Spatial Wealth</h1>
+        <p class="subtitle">3D Spatial Financial Portfolio &amp; Budget Visualizer</p>
+        <p class="lead">
+          An interactive 3D observatory turning flat 2D banking and portfolio tables into a solar system of asset classes.
+          Orbit size maps to allocation, custom shaders visualize profit/loss and volatility waves, and an offline AI Voice Narrator explains every asset on click.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./app/index.html" target="_blank" rel="noopener">Launch Fullscreen Web App</a>
+          <a class="btn btn-secondary" href="./assets/SpatialWealth_Presentation.pdf" target="_blank" rel="noopener">View Slides (PDF)</a>
+          <a class="btn btn-amber" href="#controls">Controls &amp; Quest APK</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="./assets/play_overview_v3.png" alt="Spatial Wealth 3D Observatory Screenshot" />
+      </div>
+    </header>
+
+    <section class="viewer-shell">
+      <div class="viewer-bar">
+        <span><strong>Interactive Browser Preview</strong> &mdash; Right-drag to orbit &middot; Scroll to zoom &middot; Left-click any planet or button &middot; Press <code>G</code> for AI Guide</span>
+        <a href="./app/index.html" style="color: var(--cyan); text-decoration: none; font-weight: 700;">Open Fullscreen &nearr;</a>
+      </div>
+      <iframe class="viewer-frame" src="./app/index.html" title="Spatial Wealth Interactive 3D App" allowfullscreen></iframe>
+    </section>
+
+    <section class="grid" id="controls">
+      <div class="card">
+        <h3>Orbital Portfolio Engine</h3>
+        <p>Total net worth (<code>$355,000</code>) anchors the center while Equities, Debt &amp; Bonds, Gold, Liquid Cash, and Digital &amp; Alts orbit dynamically scaled by allocation %.</p>
+      </div>
+      <div class="card emerald">
+        <h3>Volatility &amp; P&amp;L Shaders</h3>
+        <p>Custom URP shaders shift planet hues toward emerald gains or coral losses while driving animated surface waves proportional to market volatility.</p>
+      </div>
+      <div class="card amber">
+        <h3>3D Splines &amp; Scenario Stress-Test</h3>
+        <p>Selecting any asset expands a Catmull-Rom 3D performance spline across <code>3M / 6M / 1Y</code> with live <code>Bull +18%</code>, <code>Volatile Dip</code>, and <code>Budget View</code> modes.</p>
+      </div>
+      <div class="card coral">
+        <h3>AI Voice Guide &amp; Controls</h3>
+        <p><strong>VR Quest:</strong> Point &amp; Trigger, Hand Pinch/Poke, Left Stick move, Right Stick teleport/snap-turn.<br/><strong>Web/Desktop:</strong> Right-drag orbit, scroll zoom, left-click, <code>G</code> for AI Guide.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Built with Unity 6 (6000.3.5f2) &middot; URP &middot; OpenXR &middot; XR Interaction Toolkit</span>
+      <span>Repo: <code>ShriramJagtap-lab/SpatialWealth</code></span>
+    </footer>
+  </div>
+</body>
+</html>

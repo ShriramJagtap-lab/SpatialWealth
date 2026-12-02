@@ -252,7 +252,24 @@ namespace SpatialWealth
                         monthlyBudgetTarget = 2800, monthlyActual = 1320, orbitRadius = 0.98f, orbitSpeed = 0.30f,
                         orbitInclinationDeg = -4f, initialAngleDeg = 290f, accentHex = "#10B981",
                         history = new float[] { 48200, 48900, 49400, 49800, 50100, 50600, 51000, 51300, 51700, 52100, 52450, 52800 },
-                        subHoldings = new[] { new SubHoldingData { ticker = "HYSA", label = "Reserve Savings 4.75%", value = 41500, changePct = 4.8f } }
+                        subHoldings = new[]
+                        {
+                            new SubHoldingData { ticker = "HYSA", label = "Reserve Savings 4.75%", value = 41500, changePct = 4.8f },
+                            new SubHoldingData { ticker = "CHK", label = "Operating Checking", value = 11300, changePct = 0.1f }
+                        }
+                    },
+                    new AssetClassData
+                    {
+                        id = "alts", name = "Digital & Alts", subtitle = "REITs & Digital Assets",
+                        currentValue = 29100, costBasis = 31400, gainLossPercent = -7.32f, volatilityIndex = 0.91f,
+                        monthlyBudgetTarget = 1000, monthlyActual = 700, orbitRadius = 2.68f, orbitSpeed = -0.09f,
+                        orbitInclinationDeg = 14f, initialAngleDeg = 55f, accentHex = "#F43F5E",
+                        history = new float[] { 32400, 33800, 31900, 30200, 31500, 29800, 28100, 27400, 28900, 29700, 28600, 29100 },
+                        subHoldings = new[]
+                        {
+                            new SubHoldingData { ticker = "VNQ", label = "Commercial REIT Index", value = 16800, changePct = 3.4f },
+                            new SubHoldingData { ticker = "IBIT", label = "Spot Bitcoin Trust", value = 12300, changePct = -18.5f }
+                        }
                     }
                 }
             };
