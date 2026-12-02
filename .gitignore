@@ -1,8 +1,9 @@
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
-[Bb]uild/
-[Bb]uilds/
+/[Bb]uild/
+/[Bb]uilds/
+!docs/app/Build/
 [Ll]ogs/
 [Uu]serSettings/
 .vs/
